@@ -1,0 +1,45 @@
+@using BikeStore.Web.Data.Models.Sales
+@model Order
+@{
+    ViewBag.Title = "Order Details";
+}
+
+<h2 class="mb-3">Order @Model.OrderId</h2>
+
+<p>
+    <strong>Date:</strong> @Model.OrderDate
+    &nbsp;|&nbsp;
+    <strong>Status:</strong> @Model.OrderStatus
+</p>
+<p>
+    <strong>Customer:</strong>
+    @(Model.Customer != null ? (Model.Customer.FirstName + " " + Model.Customer.LastName + " (" + Model.Customer.Email + ")") : "")
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>List Price</th>
+            <th>Discount</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var i in (Model.Items ?? Enumerable.Empty<OrderItem>()))
+        {
+            var productName = i.Product != null ? i.Product.ProductName : "";
+            var total = i.ListPrice * i.Quantity * (1 - i.Discount);
+            <tr>
+                <td>@productName</td>
+                <td>@i.Quantity</td>
+                <td>@i.ListPrice.ToString("C")</td>
+                <td>@i.Discount</td>
+                <td>@total.ToString("C")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a class="btn btn-secondary" href="@Url.Action("Index","Orders")">Back</a>

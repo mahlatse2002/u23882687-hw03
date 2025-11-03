@@ -1,0 +1,39 @@
+@using BikeStore.Web.Data.Models.Sales
+@model IEnumerable<Order>
+@{
+    ViewBag.Title = "Orders";
+}
+<h2 class="mb-3">Orders</h2>
+
+<a class="btn btn-success mb-2" href="@Url.Action("Create","Orders")">New Order</a>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Order #</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Store</th>
+            <th>Staff</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var o in (Model ?? Enumerable.Empty<Order>()))
+        {
+            var cust = o.Customer != null ? (o.Customer.FirstName + " " + o.Customer.LastName) : "";
+            var store = o.Store != null ? o.Store.StoreName : "";
+            var staff = o.Staff != null ? (o.Staff.FirstName + " " + o.Staff.LastName) : "";
+            <tr>
+                <td>@o.OrderId</td>
+                <td>@o.OrderDate.ToString("yyyy-MM-dd")</td>
+                <td>@cust</td>
+                <td>@store</td>
+                <td>@staff</td>
+                <td>@o.OrderStatus</td>
+                <td><a href="@Url.Action("Details","Orders", new { id = o.OrderId })">Details</a></td>
+            </tr>
+        }
+    </tbody>
+</table>

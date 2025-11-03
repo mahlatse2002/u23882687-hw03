@@ -1,0 +1,83 @@
+@using Newtonsoft.Json
+@model IEnumerable<BikeStore.Web.Controllers.ReportsController.SalesRow>
+@{
+    ViewBag.Title = "Sales by Category";
+    var yearObj = ViewBag.Year;                     // could be null or an int
+    var yearStr = yearObj != null ? yearObj.ToString() : "";
+
+    // Build arrays for Chart.js
+    var labels = Model.Select(r => r.Label).ToList();
+    var values = Model.Select(r => r.Revenue).ToList();
+
+    var labelsJson = JsonConvert.SerializeObject(labels);
+    var valuesJson = JsonConvert.SerializeObject(values);
+}
+
+<h2 class="mb-4">
+    Sales by Category @if (!string.IsNullOrEmpty(yearStr))
+    {<text>(@yearStr)</text>}
+</h2>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center justify-content-center" style="min-height: 380px;">
+                <canvas id="salesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr><th>Category</th><th class="text-end">Revenue</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.Label</td>
+                        <td class="text-end">@string.Format("{0:C}", r.Revenue)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function () {
+            var labels = @Html.Raw(labelsJson);
+            var raw    = @Html.Raw(valuesJson);
+
+            // Change currency if you want ZAR: { style: 'currency', currency: 'ZAR' }
+            var currency = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' });
+
+            new Chart(document.getElementById('salesChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Revenue',
+                        data: raw,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'right' },
+                        tooltip: {
+                            callbacks: {
+                                label: function (ctx) { return ' ' + ctx.label + ': ' + currency.format(ctx.raw); }
+                            }
+                        }
+                    },
+                    cutout: '55%'
+                }
+            });
+        })();
+    </script>
+}

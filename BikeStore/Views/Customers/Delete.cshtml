@@ -1,0 +1,16 @@
+@using BikeStore.Web.Data.Models.Sales
+@model Customer
+@{
+    ViewBag.Title = "Delete Customer";
+}
+<h2 class="mb-3 text-danger">Delete Customer</h2>
+<p>Delete <strong>@Model.FirstName @Model.LastName</strong>?</p>
+
+@using (Html.BeginForm("Delete", "Customers", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.CustomerId)
+
+    <button class="btn btn-danger" type="submit">Delete</button>
+    <a class="btn btn-secondary" href="@Url.Action("Index","Customers")">Cancel</a>
+}

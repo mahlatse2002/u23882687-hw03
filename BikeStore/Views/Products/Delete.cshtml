@@ -1,0 +1,31 @@
+@using BikeStore.Web.Data.Models.Production
+@using BikeStore.Web.Services
+@model Product
+@{
+    ViewBag.Title = "Product Details";
+    // Image service with safe fallback (in case DI isn't wired)
+    var imgService = DependencyResolver.Current.GetService<IProductImageService>() ?? new ProductImageService();
+}
+
+<h2 class="mb-3">@Model.ProductName</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <img src="@imgService.ResolveImage(Model.ProductName, Model.Brand?.BrandName ?? "")"
+             class="img-fluid rounded mb-3" alt="@Model.ProductName" />
+    </div>
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-3">Brand</dt>
+            <dd class="col-sm-9">@Model.Brand?.BrandName</dd>
+            <dt class="col-sm-3">Category</dt>
+            <dd class="col-sm-9">@Model.Category?.CategoryName</dd>
+            <dt class="col-sm-3">Year</dt>
+            <dd class="col-sm-9">@Model.ModelYear</dd>
+            <dt class="col-sm-3">Price</dt>
+            <dd class="col-sm-9">@Model.ListPrice.ToString("C")</dd>
+        </dl>
+        <a class="btn btn-primary" href="@Url.Action("Edit","Products", new { id = Model.ProductId })">Edit</a>
+        <a class="btn btn-secondary" href="@Url.Action("Index","Products")">Back</a>
+    </div>
+</div>

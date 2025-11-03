@@ -1,0 +1,39 @@
+@using BikeStore.Web.Data.Models.Sales
+@model IEnumerable<Staff>
+@{
+    ViewBag.Title = "Staff";
+}
+<h2 class="mb-3">Staff</h2>
+
+<a class="btn btn-success mb-2" href="@Url.Action("Create","Staffs")">Add Staff</a>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Store</th>
+            <th>Active</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in (Model ?? Enumerable.Empty<Staff>()))
+        {
+            var storeName = s.Store != null ? s.Store.StoreName : "";
+            var isActiveStr = (Convert.ToInt32(s.Active) == 1) ? "Yes" : "No";
+            <tr>
+                <td>@s.FirstName @s.LastName</td>
+                <td>@s.Email</td>
+                <td>@s.Phone</td>
+                <td>@storeName</td>
+                <td>@isActiveStr</td>
+                <td>
+                    <a href="@Url.Action("Edit","Staffs",   new { id = s.StaffId })">Edit</a> |
+                    <a href="@Url.Action("Delete","Staffs", new { id = s.StaffId })">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,74 @@
+@using Newtonsoft.Json
+@model IEnumerable<BikeStore.Web.Controllers.ReportsController.InventoryRow>
+@{
+    ViewBag.Title = "Inventory by Brand";
+
+    // Build arrays for Chart.js
+    var labels = Model.Select(r => r.Label).ToList();
+    var values = Model.Select(r => r.Quantity).ToList();
+
+    var labelsJson = JsonConvert.SerializeObject(labels);
+    var valuesJson = JsonConvert.SerializeObject(values);
+}
+
+<h2 class="mb-4">Inventory by Brand</h2>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div style="max-width:1100px; height:480px;">
+            <canvas id="invChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>Brand</th><th>Quantity</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.Label</td>
+                <td>@r.Quantity</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function () {
+            var labels = @Html.Raw(labelsJson);
+            var data   = @Html.Raw(valuesJson);
+
+            new Chart(document.getElementById('invChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Quantity',
+                        data: data,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx){ return ' ' + ctx.dataset.label + ': ' + ctx.formattedValue; }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } }
+                    }
+                }
+            });
+        })();
+    </script>
+}

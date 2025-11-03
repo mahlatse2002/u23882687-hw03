@@ -1,0 +1,42 @@
+@using BikeStore.Web.Data.Models.Sales
+@model IEnumerable<Customer>
+@{
+    ViewBag.Title = "Customers";
+    var q = Request.QueryString["q"];
+}
+<h2 class="mb-3">Customers</h2>
+
+@using (Html.BeginForm("Index", "Customers", FormMethod.Get, new { @class = "input-group mb-3" }))
+{
+    <input name="q" class="form-control" placeholder="Search by name or email" value="@q" />
+    <button class="btn btn-outline-secondary" type="submit">Search</button>
+}
+
+<a class="btn btn-success mb-2" href="@Url.Action("Create","Customers")">Add Customer</a>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>City</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in (Model ?? Enumerable.Empty<Customer>()))
+        {
+            <tr>
+                <td>@c.FirstName @c.LastName</td>
+                <td>@c.Email</td>
+                <td>@c.Phone</td>
+                <td>@c.City</td>
+                <td>
+                    <a href="@Url.Action("Edit","Customers", new { id = c.CustomerId })">Edit</a> |
+                    <a href="@Url.Action("Delete","Customers", new { id = c.CustomerId })">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,57 @@
+@using BikeStore.Web.Data.Models.Production
+@model Product
+@{
+    ViewBag.Title = "Edit Product";
+    var brands = ViewBag.Brands as IEnumerable<Brand> ?? Enumerable.Empty<Brand>();
+    var cats = ViewBag.Categories as IEnumerable<Category> ?? Enumerable.Empty<Category>();
+}
+
+<h2 class="mb-3">Edit Product</h2>
+
+@using (Html.BeginForm("Edit", "Products", FormMethod.Post, new { @class = "row g-3" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ProductId)
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="col-md-6">
+        @Html.LabelFor(m => m.ProductName, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.ProductName, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.ProductName, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="col-md-3">
+        @Html.LabelFor(m => m.ModelYear, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.ModelYear, new { @class = "form-control", type = "number", min = "1900", max = "2100" })
+        @Html.ValidationMessageFor(m => m.ModelYear, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="col-md-3">
+        @Html.LabelFor(m => m.ListPrice, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.ListPrice, new { @class = "form-control", type = "number", step = "0.01" })
+        @Html.ValidationMessageFor(m => m.ListPrice, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="col-md-6">
+        @Html.LabelFor(m => m.BrandId, "Brand", new { @class = "form-label" })
+        @Html.DropDownListFor(m => m.BrandId,
+            new SelectList(brands, "BrandId", "BrandName", Model.BrandId),
+            "-- Select Brand --",
+            new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.BrandId, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="col-md-6">
+        @Html.LabelFor(m => m.CategoryId, "Category", new { @class = "form-label" })
+        @Html.DropDownListFor(m => m.CategoryId,
+            new SelectList(cats, "CategoryId", "CategoryName", Model.CategoryId),
+            "-- Select Category --",
+            new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.CategoryId, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="col-12">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-secondary" href="@Url.Action("Index","Products")">Cancel</a>
+    </div>
+}

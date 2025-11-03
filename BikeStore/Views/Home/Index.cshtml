@@ -1,0 +1,232 @@
+﻿@* Views/Home/Index.cshtml — Canyon Trail Theme (Fixed for MVC5 Razor) *@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "BikeStore";
+}
+<style type="text/css">
+/* -------------------- Canyon Trail Theme (Razor-safe) -------------------- */
+:root {
+  --ct-bg1:#2b1a16;
+  --ct-bg2:#3a1e17;
+  --ct-bg3:#51261b;
+  --ct-sun:#ffb86b;
+  --ct-sand:#e7c4a8;
+  --ct-cream:#ffeedd;
+  --ct-amber:#f59e0b;
+  --ct-rose:#fb7185;
+  --ct-card:rgba(255,226,197,.08);
+  --ct-border:rgba(255,226,197,.22);
+  --ct-outline:rgba(255,226,197,.35);
+}
+
+@@keyframes ctGrain {
+  0%   { transform: translate(0,0); }
+  100% { transform: translate(-100%,-100%); }
+}
+
+/* Shell */
+.ct-shell {
+  color: var(--ct-cream);
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  /* keep shorthand simple (no slash syntax) */
+  background: radial-gradient(1200px 600px at 80% -10%, rgba(255,184,107,.15), transparent 60%),
+              linear-gradient(135deg, var(--ct-bg1) 0%, var(--ct-bg2) 45%, var(--ct-bg3) 100%);
+}
+.ct-shell::after {
+  content: "";
+  position: fixed;
+  top: -50%; left: -50%; right: -50%; bottom: -50%;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.05) 1px, transparent 1px),
+    radial-gradient(1px 1px at 60% 40%, rgba(255,255,255,.04) 1px, transparent 1px),
+    radial-gradient(1px 1px at 30% 80%, rgba(0,0,0,.05) 1px, transparent 1px);
+  background-size: 140px 140px, 180px 180px, 160px 160px;
+  mix-blend-mode: overlay;
+  animation: ctGrain 18s linear infinite;
+  opacity: .5;
+  z-index: 0;
+}
+
+/* Hero */
+.ct-hero {
+  position: relative;
+  isolation: isolate;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  min-height: 64vh;
+  box-shadow: 0 1.25rem 2.5rem rgba(0,0,0,.45);
+}
+
+/* Replace the problematic background shorthand with split properties */
+.ct-hero::before {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 1;
+  filter: saturate(1.05);
+
+  /* 1) the image layer */
+  background: url('@Url.Content("~/images/bikes/canyon-texture.jpg")') no-repeat center center;
+  background-size: cover;            /* split out, no '/' syntax */
+
+  /* 2) add overlays as separate pseudo element for safety */
+}
+.ct-hero::after {
+  /* we’ll reuse ::after for the overlays to avoid Razor tripping on commas+slash stacks */
+  content: "";
+  position: absolute; inset: 0; z-index: 2;
+  /* safe gradients, no slash in shorthand */
+  background:
+    radial-gradient(800px 400px at 15% 20%, rgba(255,184,107,.20), transparent 65%),
+    radial-gradient(700px 400px at 85% 80%, rgba(251,113,133,.14), transparent 60%),
+    linear-gradient(120deg, rgba(43,26,22,.65), rgba(81,38,27,.65));
+  pointer-events: none;
+}
+
+/* Separate “sun flare” to its own element to keep background syntax simple */
+.ct-hero-sun {
+  position: absolute;
+  width: 520px; height: 520px;
+  top: -180px; right: -160px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, rgba(255,184,107,.55), rgba(255,184,107,.18) 45%, transparent 60%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ct-hero-content { position: relative; z-index: 4; }
+
+/* Cards / callout / buttons (unchanged, but with simple shorthands) */
+.ct-card {
+  background: var(--ct-card);
+  border: 1px solid var(--ct-border);
+  color: var(--ct-cream);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 .75rem 2rem rgba(0,0,0,.3);
+  border-radius: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+.ct-card::before {
+  content: "";
+  position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+  background: linear-gradient(180deg, var(--ct-amber), var(--ct-rose));
+  border-radius: 1rem 0 0 1rem;
+  opacity: .85;
+}
+.ct-card .card-title { color: var(--ct-amber); }
+.ct-card .card-text  { color: var(--ct-sand); }
+
+.ct-callout {
+  background: rgba(255,226,197,.12);
+  border: 1px solid var(--ct-border);
+  color: var(--ct-cream);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-radius: 1rem;
+}
+
+.ct-btn-primary {
+  background: linear-gradient(135deg, #ffb86b, #f59e0b);
+  color: #2b1a16; border: none;
+  box-shadow: 0 .75rem 1.25rem rgba(245,158,11,.28);
+  transition: transform .15s ease, box-shadow .15s ease, filter .2s ease;
+}
+.ct-btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: 0 1rem 1.75rem rgba(245,158,11,.35);
+}
+
+.ct-btn-outline {
+  color: var(--ct-cream);
+  border: 1px solid var(--ct-outline);
+  background: rgba(255,226,197,.06);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: border-color .15s ease, transform .15s ease, background .15s ease;
+}
+.ct-btn-outline:hover {
+  border-color: rgba(255,226,197,.55);
+  background: rgba(255,226,197,.10);
+  transform: translateY(-1px);
+}
+
+.ct-badge {
+  display: inline-block;
+  font-weight: 700;
+  background: linear-gradient(90deg,#fde047,#f59e0b);
+  color: #2b1a16;
+  padding: .4rem .65rem;
+  border-radius: .5rem;
+}
+.ct-link a { color: #ffd7b2; text-decoration: none; }
+.ct-link a:hover { text-decoration: underline; }
+</style>
+
+<div class="ct-shell">
+    <section class="ct-hero mb-5">
+        <div class="container ct-hero-content py-5">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <span class="ct-badge mb-3">Trail Season • 2025</span>
+                    <h1 class="display-4 fw-bold lh-1 mb-3">Find your line through the canyon</h1>
+                    <p class="lead mb-4" style="color:var(--ct-sand)">
+                        Rugged bikes &amp; parts curated for the long road — quick ordering, and sales insights when you need them.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn ct-btn-primary btn-lg px-4" href="@Url.Action("Index","Products")">Explore Products</a>
+                        <a class="btn ct-btn-outline btn-lg px-4" href="@Url.Action("Dashboard","Reports")">View Reports</a>
+                        <a class="btn ct-btn-outline px-4" href="@Url.Action("Index","Customers")">Manage Customers</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="ct-card h-100 p-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Fast browsing</h5>
+                        <p class="card-text">Filter by brand &amp; category, search instantly, and preview images at a glance.</p>
+                        <div class="ct-link"><a href="@Url.Action("Index","Products")">Open catalog →</a></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="ct-card h-100 p-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Easy ordering</h5>
+                        <p class="card-text">Create orders with line items, live pricing, and clean order summaries.</p>
+                        <div class="ct-link"><a href="@Url.Action("Index","Orders")">Create an order →</a></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="ct-card h-100 p-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Quick insights</h5>
+                        <p class="card-text">Inventory by brand and category sales — ready for your next decision.</p>
+                        <div class="ct-link"><a href="@Url.Action("Dashboard","Reports")">Open analytics →</a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 p-md-5 mb-5 ct-callout d-flex align-items-center justify-content-between flex-wrap">
+            <div class="me-3">
+                <h4 class="fw-semibold mb-1">Saddle up.</h4>
+                <p class="mb-0" style="color:var(--ct-sand)">Head to the catalog and start planning your next ride.</p>
+            </div>
+            <a class="btn ct-btn-primary btn-lg mt-3 mt-md-0" href="@Url.Action("Index","Products")">Shop Bikes</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,211 @@
+@using Newtonsoft.Json
+@using System.Linq
+@using System.Web.Mvc
+@model BikeStore.Web.Controllers.ReportsController.ReportsDashboardVm
+
+@{
+    ViewBag.Title = "Reports Dashboard";
+
+    var fromStr = Model.Filter != null ? Model.Filter.From.ToString("yyyy-MM-dd") : "";
+    var toStr = Model.Filter != null ? Model.Filter.To.ToString("yyyy-MM-dd") : "";
+
+    var pp_labels = (Model.PopularProducts ?? new List<BikeStore.Web.Controllers.ReportsController.PopularProductRow>())
+                    .Select(x => x.ProductName).ToList();
+    var pp_orders = Model.PopularProducts.Select(x => x.OrdersCount).ToList();
+    var pp_qty = Model.PopularProducts.Select(x => x.QuantitySold).ToList();
+    var pp_rev = Model.PopularProducts.Select(x => x.Revenue).ToList();
+
+    var sf_labels = (Model.SalesFrequency ?? new List<BikeStore.Web.Controllers.ReportsController.SalesFrequencyRow>())
+                    .Select(x => x.Period).ToList();
+    var sf_orders = Model.SalesFrequency.Select(x => x.OrdersCount).ToList();
+    var sf_qty = Model.SalesFrequency.Select(x => x.QuantitySold).ToList();
+    var sf_rev = Model.SalesFrequency.Select(x => x.Revenue).ToList();
+
+    var dur_labels = (Model.Duration ?? new List<BikeStore.Web.Controllers.ReportsController.DurationAnalysisRow>())
+                     .Select(x => x.ProductName).ToList();
+    var dur_avg = Model.Duration.Select(x => x.AvgDaysToShip).ToList();
+
+    var cust_labels = (Model.CustomerRanking ?? new List<BikeStore.Web.Controllers.ReportsController.CustomerPerformanceRow>())
+                      .Select(x => x.CustomerName).ToList();
+    var cust_qty = Model.CustomerRanking.Select(x => x.ItemsSold).ToList();
+
+    var staff_labels = (Model.StaffRanking ?? new List<BikeStore.Web.Controllers.ReportsController.StaffPerformanceRow>())
+                       .Select(x => x.StaffName).ToList();
+    var staff_qty = Model.StaffRanking.Select(x => x.ItemsSold).ToList();
+
+    var ppLabelsJson = JsonConvert.SerializeObject(pp_labels);
+    var ppOrdersJson = JsonConvert.SerializeObject(pp_orders);
+    var ppQtyJson = JsonConvert.SerializeObject(pp_qty);
+    var ppRevJson = JsonConvert.SerializeObject(pp_rev);
+
+    var sfLabelsJson = JsonConvert.SerializeObject(sf_labels);
+    var sfOrdersJson = JsonConvert.SerializeObject(sf_orders);
+    var sfQtyJson = JsonConvert.SerializeObject(sf_qty);
+    var sfRevJson = JsonConvert.SerializeObject(sf_rev);
+
+    var durLabelsJson = JsonConvert.SerializeObject(dur_labels);
+    var durAvgJson = JsonConvert.SerializeObject(dur_avg);
+
+    var custLabelsJson = JsonConvert.SerializeObject(cust_labels);
+    var custQtyJson = JsonConvert.SerializeObject(cust_qty);
+
+    var staffLabelsJson = JsonConvert.SerializeObject(staff_labels);
+    var staffQtyJson = JsonConvert.SerializeObject(staff_qty);
+}
+
+<h2 class="mb-3">Reports Dashboard</h2>
+
+@using (Html.BeginForm("Dashboard", "Reports", FormMethod.Get, new { @class = "row g-3 mb-4" }))
+{
+    <div class="col-md-3">
+        <label class="form-label">From</label>
+        <input type="date" name="from" value="@fromStr" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">To</label>
+        <input type="date" name="to" value="@toStr" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Customer (optional)</label>
+        @Html.DropDownList(
+            "customerId",
+            new SelectList(Model.Customers ?? new List<SelectListItem>(), "Value", "Text", Model.Filter.CustomerId.HasValue ? Model.Filter.CustomerId.Value.ToString() : ""),
+            "All customers",
+            new { @class = "form-select" }
+        )
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Period</label>
+        <select name="period" class="form-select">
+            <option value="Daily" @(Model.Filter.Period == "Daily" ? "selected" : null)>Daily</option>
+            <option value="Weekly" @(Model.Filter.Period == "Weekly" ? "selected" : null)>Weekly</option>
+            <option value="Monthly" @(Model.Filter.Period == "Monthly" ? "selected" : null)>Monthly</option>
+        </select>
+    </div>
+    <div class="col-md-1">
+        <label class="form-label">Top</label>
+        <input type="number" min="5" max="50" name="top" value="@Model.Filter.Top" class="form-control" />
+    </div>
+    <div class="col-12">
+        <button class="btn btn-primary">Apply</button>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-xxl-6"><div class="card shadow-sm"><div class="card-header"><strong>Popular Products</strong></div><div class="card-body"><canvas id="popularProductsChart" style="min-height:360px;"></canvas></div></div></div>
+    <div class="col-xxl-6"><div class="card shadow-sm"><div class="card-header"><strong>Sales Frequency (@Model.Filter.Period)</strong></div><div class="card-body"><canvas id="salesFrequencyChart" style="min-height:360px;"></canvas></div></div></div>
+    <div class="col-xxl-6"><div class="card shadow-sm"><div class="card-header"><strong>Duration Analysis</strong></div><div class="card-body"><canvas id="durationChart" style="min-height:360px;"></canvas></div></div></div>
+    <div class="col-xxl-6"><div class="card shadow-sm"><div class="card-header"><strong>Customer Performance</strong></div><div class="card-body"><canvas id="customerRankChart" style="min-height:360px;"></canvas></div></div></div>
+    <div class="col-xxl-12"><div class="card shadow-sm"><div class="card-header"><strong>Staff Performance</strong></div><div class="card-body"><canvas id="staffRankChart" style="min-height:380px;"></canvas></div></div></div>
+
+    <!-- Save Report -->
+    <div class="col-xxl-12">
+        <div class="card shadow-sm">
+            <div class="card-header"><strong>Save Report</strong></div>
+            <div class="card-body row g-3">
+                <div class="col-md-4"><label class="form-label">Filename</label><input id="rep-filename" type="text" class="form-control" placeholder="e.g. Sales_Dashboard" /></div>
+                <div class="col-md-3"><label class="form-label">File type</label><select id="rep-filetype" class="form-select"><option value="json">JSON</option><option value="csv">CSV</option><option value="html">HTML</option></select></div>
+                <div class="col-md-5 d-flex align-items-end"><button id="rep-save" class="btn btn-success me-2">Save</button><small class="text-muted">Saved items appear in the archive below.</small></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Archive -->
+    <div class="col-xxl-12">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>Document Archive (Local)</strong>
+                <button id="rep-clear-all" class="btn btn-outline-danger btn-sm">Clear All</button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Name</th><th>Type</th><th>Created</th><th class="text-end">Actions</th></tr></thead>
+                        <tbody id="rep-archive-body"><tr><td colspan="4" class="text-muted">No saved reports yet.</td></tr></tbody>
+                    </table>
+                </div>
+                <small class="text-muted d-block mt-2">Stored in your browser’s LocalStorage.</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+(function () {
+  // === LocalStorage Archive helpers ===
+  var LS_KEY='reportsArchive_v1';
+  function load(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'[]')}catch{return[]}}
+  function save(x){localStorage.setItem(LS_KEY,JSON.stringify(x))}
+  function add(name,type,data){var l=load();l.unshift({id:Date.now()+''+Math.random(),name,type,created:new Date().toISOString(),data});save(l);render()}
+  function del(id){save(load().filter(x=>x.id!==id));render()}
+  function clear(){save([]);render()}
+  function esc(s){return (s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+  function sfn(n){return (n||'report').replace(/[\\/:*?"<>|]/g,'_')}
+  function render(){
+    var body=document.getElementById('rep-archive-body'),l=load();
+    body.innerHTML=l.length? '':'<tr><td colspan="4" class="text-muted">No saved reports yet.</td></tr>';
+    l.forEach(x=>{
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td>'+esc(x.name)+'</td><td>'+x.type.toUpperCase()+'</td><td>'+new Date(x.created).toLocaleString()+'</td>'+
+      '<td class="text-end"><a class="btn btn-sm btn-primary me-2" href="'+x.data+'" download="'+sfn(x.name)+'.'+x.type+'">Download</a>'+
+      '<button class="btn btn-sm btn-outline-danger" data-id="'+x.id+'">Delete</button></td>';
+      body.appendChild(tr);
+    });
+    body.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>del(b.dataset.id));
+  }
+
+  // === Chart Data from server ===
+  var ppL=@Html.Raw(ppLabelsJson),ppQ=@Html.Raw(ppQtyJson),ppR=@Html.Raw(ppRevJson);
+  var sfL=@Html.Raw(sfLabelsJson),sfO=@Html.Raw(sfOrdersJson),sfQ=@Html.Raw(sfQtyJson),sfR=@Html.Raw(sfRevJson);
+  var durL=@Html.Raw(durLabelsJson),durA=@Html.Raw(durAvgJson);
+  var cL=@Html.Raw(custLabelsJson),cQ=@Html.Raw(custQtyJson);
+  var sL=@Html.Raw(staffLabelsJson),sQ=@Html.Raw(staffQtyJson);
+  var cf=new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'});
+
+  // === Charts ===
+  function make(id,type,labels,data,label){
+    new Chart(document.getElementById(id),{type:type,data:{labels:labels,datasets:data},
+      options:{responsive:true,scales:{y:{beginAtZero:true}}}});
+  }
+  make('popularProductsChart','bar',ppL,[{label:'Quantity Sold',data:ppQ},{label:'Revenue',data:ppR}]);
+  make('salesFrequencyChart','line',sfL,[{label:'Orders',data:sfO},{label:'Quantity',data:sfQ},{label:'Revenue',data:sfR}]);
+  make('durationChart','bar',durL,[{label:'Avg Days',data:durA}]);
+  make('customerRankChart','bar',cL,[{label:'Items Sold',data:cQ}]);
+  make('staffRankChart','bar',sL,[{label:'Items Sold',data:sQ}]);
+
+  // === Build file contents ===
+  function toCSV(h,rows){return [h.join(','),...rows.map(r=>r.join(','))].join('\n')}
+  function buildJSON(){return JSON.stringify({popular:{labels:ppL,qty:ppQ,rev:ppR},sales:{labels:sfL,orders:sfO,qty:sfQ,rev:sfR},duration:{labels:durL,avg:durA},customer:{labels:cL,qty:cQ},staff:{labels:sL,qty:sQ}},null,2)}
+  function buildCSV(){
+    var o=[];o.push('# Popular');o.push(toCSV(['Product','Qty','Rev'],ppL.map((x,i)=>[x,ppQ[i],ppR[i]])));
+    o.push('\n# Sales');o.push(toCSV(['Period','Orders','Qty','Rev'],sfL.map((x,i)=>[x,sfO[i],sfQ[i],sfR[i]])));
+    o.push('\n# Duration');o.push(toCSV(['Product','AvgDays'],durL.map((x,i)=>[x,durA[i]])));
+    o.push('\n# Customer');o.push(toCSV(['Customer','Qty'],cL.map((x,i)=>[x,cQ[i]])));
+    o.push('\n# Staff');o.push(toCSV(['Staff','Qty'],sL.map((x,i)=>[x,sQ[i]])));
+    return o.join('\n');
+  }
+  function buildHTML(){
+    var img=id=>document.getElementById(id).toDataURL('image/png');
+    return `<!doctype html><html><body><h1>Reports Dashboard</h1>
+    <img src="${img('popularProductsChart')}"/><img src="${img('salesFrequencyChart')}"/><img src="${img('durationChart')}"/>
+    <img src="${img('customerRankChart')}"/><img src="${img('staffRankChart')}"/></body></html>`;
+  }
+
+  // === Save action ===
+  document.getElementById('rep-save').onclick=function(){
+    var name=document.getElementById('rep-filename').value.trim()||'report';
+    var type=document.getElementById('rep-filetype').value;
+    var data= type==='json'?buildJSON(): type==='csv'?buildCSV():buildHTML();
+    var blob=new Blob([data],{type:(type==='csv'?'text/csv':'text/'+type)+';charset=utf-8'});
+    var r=new FileReader();r.onloadend=function(){
+      var url=r.result;add(name,type,url);
+      var a=document.createElement('a');a.href=url;a.download=sfn(name)+'.'+type;document.body.appendChild(a);a.click();a.remove();
+    };r.readAsDataURL(blob);
+  };
+  document.getElementById('rep-clear-all').onclick=function(){if(confirm('Clear all?'))clear()};
+  render();
+})();
+    </script>
+}

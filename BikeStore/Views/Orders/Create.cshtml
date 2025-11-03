@@ -1,0 +1,114 @@
+@using System.Linq
+@using BikeStore.Web.Data.Models.Sales
+@using BikeStore.Web.Data.Models.Production
+@model Order
+
+@{
+    ViewBag.Title = "Create Order";
+
+    var customers = ViewBag.Customers as IEnumerable<Customer> ?? Enumerable.Empty<Customer>();
+    var stores = ViewBag.Stores as IEnumerable<Store> ?? Enumerable.Empty<Store>();
+    var staffs = ViewBag.Staffs as IEnumerable<Staff> ?? Enumerable.Empty<Staff>();
+    var products = ViewBag.Products as IEnumerable<Product> ?? Enumerable.Empty<Product>();
+}
+
+<h2 class="mb-3">Create Order</h2>
+
+@using (Html.BeginForm("Create", "Orders", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <label class="form-label">Customer</label>
+            @Html.DropDownListFor(m => m.CustomerId,
+                new SelectList(customers, "CustomerId", "Email", Model?.CustomerId),
+                "-- Select Customer --",
+                new { @class = "form-select" })
+            @Html.ValidationMessageFor(m => m.CustomerId, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Store</label>
+            @Html.DropDownListFor(m => m.StoreId,
+                new SelectList(stores, "StoreId", "StoreName", Model?.StoreId),
+                "-- Select Store --",
+                new { @class = "form-select" })
+            @Html.ValidationMessageFor(m => m.StoreId, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Staff</label>
+            @Html.DropDownListFor(m => m.StaffId,
+                new SelectList(staffs, "StaffId", "LastName", Model?.StaffId),
+                "-- Select Staff --",
+                new { @class = "form-select" })
+            @Html.ValidationMessageFor(m => m.StaffId, "", new { @class = "text-danger" })
+        </div>
+    </div>
+  
+    <div class="col-md-4">
+        <label class="form-label"><mark>Required Date</mark></label>
+        @Html.TextBoxFor(m => m.RequiredDate, "{0:yyyy-MM-dd}",
+            new { @class = "form-control", type = "date", @Value = (Model?.RequiredDate ?? DateTime.Now.AddDays(7)).ToString("yyyy-MM-dd") })
+        @Html.ValidationMessageFor(m => m.RequiredDate, "", new { @class = "text-danger" })
+    </div>
+
+    <h5>Items</h5>
+
+    <!-- Hidden template for product options (rendered server-side) -->
+    <select id="productOptionsTemplate" class="d-none">
+        @foreach (var p in products)
+        {
+            <option value="@p.ProductId">@p.ProductName (@p.ListPrice.ToString("C"))</option>
+        }
+    </select>
+
+    <div id="items"></div>
+    <button type="button" id="addRow" class="btn btn-outline-primary mb-3">Add Item</button>
+
+    <div>
+        <button class="btn btn-primary" type="submit">Save Order</button>
+        <a class="btn btn-secondary" href="@Url.Action("Index","Orders")">Cancel</a>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var nextIndex = 0;
+
+            function productOptionsHtml() {
+                var t = document.getElementById('productOptionsTemplate');
+                return t ? t.innerHTML : '';
+            }
+
+            function makeRow(i) {
+                var opts = productOptionsHtml();
+                return '' +
+                    '<div class="row g-2 align-items-end mb-2">' +
+                    '<div class="col-md-8">' +
+                    '<label class="form-label">Product</label>' +
+                    '<select name="Items[' + i + '].ProductId" class="form-select">' + opts + '</select>' +
+                    '</div>' +
+                    '<div class="col-md-3">' +
+                    '<label class="form-label">Quantity</label>' +
+                    '<input type="number" min="1" name="Items[' + i + '].Quantity" class="form-control" value="1" />' +
+                    '</div>' +
+                    '<div class="col-md-1 d-grid">' +
+                    '<button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest(\'.row\').remove();">X</button>' +
+                    '</div>' +
+                    '</div>';
+            }
+
+            document.getElementById('addRow').addEventListener('click', function () {
+                var host = document.getElementById('items');
+                host.insertAdjacentHTML('beforeend', makeRow(nextIndex++));
+            });
+
+            // add one default row
+            document.getElementById('addRow').click();
+        })();
+    </script>
+}
